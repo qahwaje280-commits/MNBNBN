@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك الأسئلة التفاعلي</title>
+    <style>
+        :root {
+            --primary-red: #C62828;
+            --primary-yellow: #FFD600;
+            --dark-black: #212121;
+            --light-gray: #f5f5f5;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-gray);
+            color: var(--dark-black);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-red), #B71C1C);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .instructions {
+            background-color: var(--primary-yellow);
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            border-bottom: 3px solid var(--dark-black);
+        }
+        
+        .question-container {
+            padding: 20px;
+        }
+        
+        .question {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-yellow);
+        }
+        
+        .question-number {
+            background-color: var(--primary-red);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            flex: 1;
+            margin-right: 15px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .option {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .option.selected {
+            background-color: var(--primary-yellow);
+            border-color: var(--dark-black);
+            font-weight: bold;
+        }
+        
+        .option input {
+            margin-left: 10px;
+        }
+        
+        .show-answer {
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .show-answer:hover {
+            background-color: #B71C1C;
+        }
+        
+        .correct-answer {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .submit-section {
+            text-align: center;
+            padding: 30px;
+            background-color: var(--light-gray);
+            border-top: 3px solid var(--primary-yellow);
+        }
+        
+        .submit-btn {
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .submit-btn:hover {
+            background-color: #B71C1C;
+        }
+        
+        .results {
+            display: none;
+            padding: 30px;
+            text-align: center;
+            background-color: white;
+            border-top: 3px solid var(--primary-yellow);
+        }
+        
+        .score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-red);
+            margin: 20px 0;
+        }
+        
+        .level {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background-color: var(--light-gray);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid var(--primary-yellow);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-red);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: var(--dark-black);
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .section-title {
+            background-color: var(--primary-yellow);
+            padding: 10px 20px;
+            margin: 30px 0 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--primary-red);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>بنك الأسئلة التفاعلي</h1>
+            <div class="subtitle">اختبار مفاهيم اللغة الإنجليزية - معاني الكلمات والتعابير</div>
+        </header>
+        
+        <div class="instructions">
+            <p>اختر الإجابة الصحيحة لكل سؤال، ثم اضغط على زر "عرض النتائج" في الأسفل</p>
+            <div class="progress-text">التقدم: <span id="progress-value">0</span>%</div>
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+        </div>
+        
+        <div class="question-container" id="questions-container">
+            <!-- سيتم إضافة الأسئلة هنا ديناميكياً -->
+        </div>
+        
+        <div class="submit-section">
+            <button class="submit-btn" onclick="calculateResults()">عرض النتائج</button>
+        </div>
+        
+        <div class="results" id="results">
+            <h2>نتيجة الاختبار</h2>
+            <div class="score" id="score">0%</div>
+            <div class="level" id="level">مستوى غير محدد</div>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="correctCount">0</div>
+                    <div>إجابات صحيحة</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="wrongCount">0</div>
+                    <div>إجابات خاطئة</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="unansweredCount">0</div>
+                    <div>أسئلة لم تُجب عليها</div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <button class="submit-btn" onclick="resetQuiz()">إعادة الاختبار</button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>جميع الحقوق محفوظة &copy; إيمن القهوجي 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        // بيانات الأسئلة
+        const questions = [
+            // الصفات الشخصية
+            {
+                id: 'q1',
+                text: 'Hamza is very ______ and ______ – he always knows what to do and he keeps his promises.',
+                options: [
+                    'a) tough / defensive',
+                    'b) capable / trustworthy',
+                    'c) compassionate / passionate',
+                    'd) resilient / underconfident'
+                ],
+                correct: 'b',
+                section: 'الصفات الشخصية'
+            },
+            {
+                id: 'q2',
+                text: 'Reem is so positive about learning and particularly loves Science. She\'s very ______ and ______.',
+                options: [
+                    'a) enthusiastic / passionate',
+                    'b) defensive / tough',
+                    'c) compassionate / resilient',
+                    'd) dedicated / underconfident'
+                ],
+                correct: 'a',
+                section: 'الصفات الشخصية'
+            },
+            {
+                id: 'q3',
+                text: 'She\'s had a very difficult year, but she\'s ______ and ______, so she has what it takes to get through it.',
+                options: [
+                    'a) resilient / tough',
+                    'b) compassionate / defensive',
+                    'c) capable / underconfident',
+                    'd) enthusiastic / self-aware'
+                ],
+                correct: 'a',
+                section: 'الصفات الشخصية'
+            },
+            {
+                id: 'q4',
+                text: 'Be careful what you say to Habib. He\'s ______ so he gets quite ______ if he\'s criticised.',
+                options: [
+                    'a) underconfident / defensive',
+                    'b) tough / trustworthy',
+                    'c) dedicated / compassionate',
+                    'd) self-aware / enthusiastic'
+                ],
+                correct: 'a',
+                section: 'الصفات الشخصية'
+            },
+            {
+                id: 'q5',
+                text: 'Jameela is so caring and ______, and very ______ when it comes to helping other people.',
+                options: [
+                    'a) passionate / defensive',
+                    'b) compassionate / dedicated',
+                    'c) tough / resilient',
+                    'd) underconfident / capable'
+                ],
+                correct: 'b',
+                section: 'الصفات الشخصية'
+            },
+            {
+                id: 'q6',
+                text: 'Replace the underlined adjective with the correct one: A good leader must be defensive so people can rely on him.',
+                options: [
+                    'a) underconfident',
+                    'b) enthusiastic',
+                    'c) compassionate',
+                    'd) trustworthy'
+                ],
+                correct: 'd',
+                section: 'الصفات الشخصية'
+            },
+            {
+                id: 'q7',
+                text: 'She is a/an underconfident student who never misses a class.',
+                options: [
+                    'a) dedicated',
+                    'b) tough',
+                    'c) resilient',
+                    'd) trustworthy'
+                ],
+                correct: 'a',
+                section: 'الصفات الشخصية'
+            },
+            // الصفات المركبة
+            {
+                id: 'q8',
+                text: 'Choose the compound adjective that is composed of an: "adjective + adjective".',
+                options: [
+                    'a) eye-catching',
+                    'b) overcooked',
+                    'c) hard-working',
+                    'd) tight-fisted'
+                ],
+                correct: 'd',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q9',
+                text: 'Choose the compound adjective that is composed of an adverb + adjective.',
+                options: [
+                    'a) high-spirited',
+                    'b) forward-looking',
+                    'c) laid-back',
+                    'd) kind-hearted'
+                ],
+                correct: 'b',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q10',
+                text: 'Choose the compound adjective that is composed of a noun + adjective.',
+                options: [
+                    'a) world-famous',
+                    'b) red-hot',
+                    'c) strong-willed',
+                    'd) underconfident'
+                ],
+                correct: 'a',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q11',
+                text: 'Choose the compound adjective that is composed of an adjective + gerund.',
+                options: [
+                    'a) good-looking',
+                    'b) cutting-edge',
+                    'c) thin-skinned',
+                    'd) high-spirited'
+                ],
+                correct: 'a',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q12',
+                text: 'The adjective "highly strung" is composed of:',
+                options: [
+                    'a) adjective + adjective',
+                    'b) adverb + past participle',
+                    'c) adjective + gerund',
+                    'd) noun + past participle'
+                ],
+                correct: 'b',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q13',
+                text: 'The adjective "kind-hearted" is composed of:',
+                options: [
+                    'a) adjective + adjective',
+                    'b) past participle + adjective',
+                    'c) adjective + gerund',
+                    'd) noun + adjective'
+                ],
+                correct: 'd',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q14',
+                text: 'The adjective "red-hot" is composed of:',
+                options: [
+                    'a) adjective + adjective',
+                    'b) adverb + past participle',
+                    'c) adjective + gerund',
+                    'd) noun + past participle'
+                ],
+                correct: 'a',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q15',
+                text: 'The adjective "full-time" is composed of:',
+                options: [
+                    'a) noun + adjective',
+                    'b) noun + past participle',
+                    'c) adverb + adjective',
+                    'd) adjective + noun'
+                ],
+                correct: 'd',
+                section: 'الصفات المركبة'
+            },
+            // الصفات المركبة - النمط الثالث
+            {
+                id: 'q16',
+                text: 'He\'s so ______ that some people take advantage of it.',
+                options: [
+                    'a) kind-hearted',
+                    'b) strong-willed',
+                    'c) highly strung',
+                    'd) forward-looking'
+                ],
+                correct: 'a',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q17',
+                text: 'Every time we eat out, he always tries to avoid paying his share. He\'s so ______!',
+                options: [
+                    'a) tight-fisted',
+                    'b) kind-hearted',
+                    'c) high-spirited',
+                    'd) laid-back'
+                ],
+                correct: 'a',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q18',
+                text: 'I joined a film club hoping to meet ______ people at school.',
+                options: [
+                    'a) like-minded',
+                    'b) forward-looking',
+                    'c) strong-willed',
+                    'd) red-hot'
+                ],
+                correct: 'a',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q19',
+                text: 'She\'s always been really ______. Once she makes up her mind, there\'s no changing it.',
+                options: [
+                    'a) underconfident',
+                    'b) strong-willed',
+                    'c) absent-minded',
+                    'd) hard-working'
+                ],
+                correct: 'b',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q20',
+                text: 'The stress from moving house has left Mum feeling quite ______, so be careful around her.',
+                options: [
+                    'a) high-spirited',
+                    'b) thin-skinned',
+                    'c) laid-back',
+                    'd) highly strung'
+                ],
+                correct: 'd',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q21',
+                text: 'I\'m so ______ I can\'t find my glasses even when they\'re on top of my head!',
+                options: [
+                    'a) absent-minded',
+                    'b) tight-fisted',
+                    'c) good-looking',
+                    'd) world-famous'
+                ],
+                correct: 'a',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q22',
+                text: 'Be careful what you say to her. She\'s really ______ and can\'t take criticism at all.',
+                options: [
+                    'a) thin-skinned',
+                    'b) strong-willed',
+                    'c) kind-hearted',
+                    'd) red-hot'
+                ],
+                correct: 'a',
+                section: 'الصفات المركبة'
+            },
+            {
+                id: 'q23',
+                text: 'This business is stuck in the past. They need a more ______ approach.',
+                options: [
+                    'a) laid-back',
+                    'b) like-minded',
+                    'c) forward-looking',
+                    'd) high-spirited'
+                ],
+                correct: 'c',
+                section: 'الصفات المركبة'
+            },
+            // التعابير الاصطلاحية
+            {
+                id: 'q56',
+                text: 'One of the following phrases means: "to avoid meeting people socially"',
+                options: [
+                    'a) keep yourself to yourself',
+                    'b) a soft touch',
+                    'c) a go-getter',
+                    'd) a cold fish'
+                ],
+                correct: 'a',
+                section: 'التعابير الاصطلاحية'
+            },
+            {
+                id: 'q57',
+                text: 'One of the following phrases means: "someone who likes to attend social events"',
+                options: [
+                    'a) social butterfly',
+                    'b) a dark horse',
+                    'c) a smart alec',
+                    'd) a mover and shaker'
+                ],
+                correct: 'a',
+                section: 'التعابير الاصطلاحية'
+            },
+            {
+                id: 'q58',
+                text: 'One of the following phrases means: "a person who doesn\'t show their feelings"',
+                options: [
+                    'a) a cold fish',
+                    'b) a smart cookie',
+                    'c) a go-getter',
+                    'd) keep yourself to yourself'
+                ],
+                correct: 'a',
+                section: 'التعابير الاصطلاحية'
+            },
+            {
+                id: 'q59',
+                text: 'One of the following phrases means: "a person who keeps their abilities secret"',
+                options: [
+                    'a) a social butterfly',
+                    'b) a soft touch',
+                    'c) a dark horse',
+                    'd) a mover and shaker'
+                ],
+                correct: 'c',
+                section: 'التعابير الاصطلاحية'
+            },
+            {
+                id: 'q60',
+                text: 'One of the following phrases means: "a person who is determined to be successful"',
+                options: [
+                    'a) a go-getter',
+                    'b) a smart alec',
+                    'c) a cold fish',
+                    'd) a smart cookie'
+                ],
+                correct: 'a',
+                section: 'التعابير الاصطلاحية'
+            },
+            // إضافة المزيد من الأسئلة...
+            {
+                id: 'q61',
+                text: 'What does the underlined phrase mean: "I\'m a dark horse. I surprise everybody and win."',
+                options: [
+                    'a) a person with a lot of influence',
+                    'b) a person who keeps their abilities secret',
+                    'c) a person you can easily deceive or persuade',
+                    'd) a clever person'
+                ],
+                correct: 'b',
+                section: 'التعابير الاصطلاحية'
+            },
+            {
+                id: 'q62',
+                text: 'What does the underlined phrase mean: "She\'s such a social butterfly. She loves parties and meeting new people."',
+                options: [
+                    'a) determined to be successful',
+                    'b) likes to attend social events',
+                    'c) tries to look clever in an annoying way',
+                    'd) doesn\'t show their feelings'
+                ],
+                correct: 'b',
+                section: 'التعابير الاصطلاحية'
+            },
+            {
+                id: 'q63',
+                text: 'What does the underlined phrase mean: "He\'s a cold fish; he never shows any emotion."',
+                options: [
+                    'a) a clever person',
+                    'b) a person who keeps their abilities secret',
+                    'c) a person who doesn\'t show their feelings',
+                    'd) a person you can easily deceive or persuade'
+                ],
+                correct: 'c',
+                section: 'التعابير الاصطلاحية'
+            },
+            {
+                id: 'q64',
+                text: 'What does the underlined phrase mean: "She\'s a go-getter and works really hard to achieve her goals."',
+                options: [
+                    'a) tries to look clever in an annoying way',
+                    'b) determined to be successful',
+                    'c) a person with a lot of influence',
+                    'd) likes to attend social events'
+                ],
+                correct: 'b',
+                section: 'التعابير الاصطلاحية'
+            }
+        ];
+
+        // توليد الأسئلة في الصفحة
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            let currentSection = '';
+            
+            questions.forEach((q, index) => {
+                // إضافة عنوان القسم إذا تغير
+                if (q.section !== currentSection) {
+                    currentSection = q.section;
+                    const sectionTitle = document.createElement('div');
+                    sectionTitle.className = 'section-title';
+                    sectionTitle.textContent = currentSection;
+                    container.appendChild(sectionTitle);
+                }
+                
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question';
+                questionElement.id = q.id;
+                
+                questionElement.innerHTML = `
+                    <div class="question-header">
+                        <div class="question-number">${index + 1}</div>
+                        <div class="question-text">${q.text}</div>
+                    </div>
+                    <div class="options">
+                        ${q.options.map(option => `
+                            <div class="option" onclick="selectOption(this, '${q.id}')">
+                                <input type="radio" name="${q.id}" value="${option.charAt(0)}"> ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="show-answer" onclick="toggleAnswer('a${q.id}')">إظهار الإجابة الصحيحة</button>
+                    <div class="correct-answer" id="a${q.id}">الإجابة الصحيحة: ${q.options.find(opt => opt.startsWith(q.correct + ')'))}</div>
+                `;
+                
+                container.appendChild(questionElement);
+            });
+            
+            updateProgress();
+        }
+
+        // تحديد خيار
+        function selectOption(element, questionId) {
+            const options = document.querySelectorAll(`#${questionId} .option`);
+            options.forEach(opt => {
+                opt.classList.remove('selected');
+                opt.querySelector('input').checked = false;
+            });
+            
+            element.classList.add('selected');
+            element.querySelector('input').checked = true;
+            
+            updateProgress();
+        }
+        
+        // تحديث شريط التقدم
+        function updateProgress() {
+            const totalQuestions = questions.length;
+            const answeredQuestions = document.querySelectorAll('input[type="radio"]:checked').length;
+            const progressPercentage = Math.round((answeredQuestions / totalQuestions) * 100);
+            
+            document.getElementById('progress-value').textContent = progressPercentage;
+            document.getElementById('progress-bar').style.width = `${progressPercentage}%`;
+        }
+
+        // إظهار/إخفاء الإجابة الصحيحة
+        function toggleAnswer(answerId) {
+            const answerElement = document.getElementById(answerId);
+            if (answerElement.style.display === 'block') {
+                answerElement.style.display = 'none';
+            } else {
+                answerElement.style.display = 'block';
+            }
+        }
+        
+        // حساب النتائج
+        function calculateResults() {
+            let correctCount = 0;
+            let wrongCount = 0;
+            let unansweredCount = 0;
+            
+            // حساب الإجابات الصحيحة والخاطئة
+            questions.forEach(q => {
+                const selectedOption = document.querySelector(`input[name="${q.id}"]:checked`);
+                
+                if (selectedOption) {
+                    if (selectedOption.value === q.correct) {
+                        correctCount++;
+                    } else {
+                        wrongCount++;
+                    }
+                } else {
+                    unansweredCount++;
+                }
+            });
+            
+            // حساب النسبة المئوية
+            const totalQuestions = questions.length;
+            const scorePercentage = Math.round((correctCount / totalQuestions) * 100);
+            
+            // تحديد المستوى
+            let level = "";
+            if (scorePercentage >= 90) {
+                level = "ممتاز - مستوى متقدم جداً";
+            } else if (scorePercentage >= 80) {
+                level = "جيد جداً - مستوى متقدم";
+            } else if (scorePercentage >= 70) {
+                level = "جيد - مستوى فوق المتوسط";
+            } else if (scorePercentage >= 60) {
+                level = "مقبول - مستوى متوسط";
+            } else {
+                level = "ضعيف - يحتاج إلى تحسين";
+            }
+            
+            // عرض النتائج
+            document.getElementById('score').textContent = `${scorePercentage}%`;
+            document.getElementById('level').textContent = level;
+            document.getElementById('correctCount').textContent = correctCount;
+            document.getElementById('wrongCount').textContent = wrongCount;
+            document.getElementById('unansweredCount').textContent = unansweredCount;
+            
+            document.getElementById('results').style.display = 'block';
+            document.querySelector('.submit-section').style.display = 'none';
+            
+            // التمرير إلى النتائج
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // إعادة تعيين الاختبار
+        function resetQuiz() {
+            // إلغاء تحديد جميع الخيارات
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            const allInputs = document.querySelectorAll('input[type="radio"]');
+            allInputs.forEach(input => {
+                input.checked = false;
+            });
+            
+            // إخفاء جميع الإجابات الصحيحة
+            const allAnswers = document.querySelectorAll('.correct-answer');
+            allAnswers.forEach(answer => {
+                answer.style.display = 'none';
+            });
+            
+            // إعادة عرض قسم الإرسال وإخفاء النتائج
+            document.querySelector('.submit-section').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            
+            // إعادة تعيين شريط التقدم
+            updateProgress();
+            
+            // التمرير إلى الأعلى
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            renderQuestions();
+        });
+    </script>
+</body>
+</html>
